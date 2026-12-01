@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D' papa y arroz - Pedidos</title>
+  <meta name="theme-color" content="#223e2b">
+  <link rel="manifest" href="/paches.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/paches-180.png">
+  <link rel="icon" type="image/png" href="/icons/paches-192.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/instalar.js" defer></script>
+  <script src="/validacion.js" defer></script>
+  <script src="/interfaz.js" defer></script>
+  <script src="/tienda.js" defer></script>
+</head>
+<body class="tienda">
+<header class="tienda-cabecera">
+  <div class="tienda-nav">
+    <a class="tienda-marca" id="inicioTienda" href="#"><img src="/icons/paches-192.png" width="36" height="36" alt="">D' papa y arroz</a>
+    <div class="tienda-nav-acciones">
+      <a class="atajo-seguimiento" id="atajoSeguimiento" href="#seguimiento">Seguir pedido</a>
+      <button class="small sec hidden" id="instalar" type="button">Instalar app</button>
+      <button class="small atajo-carrito" id="atajoCarrito" type="button" disabled>Carrito <span id="contadorCarrito">0</span></button>
+    </div>
+  </div>
+</header>
+<section class="portada" id="portada" aria-labelledby="portadaTitulo">
+  <div class="portada-contenido">
+    <div class="portada-texto">
+      <h1 id="portadaTitulo">D' papa <em>y arroz</em></h1>
+      <p>Elige tus paches y programa tu entrega desde 2 días de anticipación.</p>
+      <button class="portada-enlace" id="verCatalogo" type="button">Ver catálogo <span aria-hidden="true">↓</span></button>
+    </div>
+    <div class="portada-foto" aria-hidden="true"></div>
+  </div>
+</section>
+<dialog class="instalar-ayuda" id="instalarAyuda" aria-labelledby="instalarTitulo">
+  <h2 id="instalarTitulo">Instalar D' papa y arroz</h2>
+  <p>En Safari, toca <strong>Compartir</strong> y luego <strong>Añadir a pantalla de inicio</strong>. Si aparece <strong>Abrir como app web</strong>, actívalo antes de tocar <strong>Añadir</strong>.</p>
+  <form method="dialog"><button type="submit" class="sec">Entendido</button></form>
+</dialog>
+<main class="tienda-main">
+  <section id="vitrina" aria-labelledby="catalogoTitulo">
+    <h2 class="titulo-catalogo" id="catalogoTitulo" tabindex="-1">Catálogo</h2>
+    <div class="fecha-catalogo hidden" id="filtroFecha">
+      <span id="fechaCatalogo"></span>
+      <button class="sec small" type="button" id="cambiarFecha">Cambiar fecha</button>
+    </div>
+    <div id="productos" class="catalogo"><p class="catalogo-vacio muted" role="status">Cargando productos…</p></div>
+    <div class="barra-carrito card">
+      <div aria-live="polite"><strong id="unidades">0 unidades</strong><span class="muted" id="subtotalCatalogo"></span></div>
+      <button id="irCarrito" type="button" disabled>Ir al carrito <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <section id="carrito" class="hidden" aria-labelledby="carritoTitulo">
+    <div class="carrito-encabezado">
+      <a href="#" class="volver-catalogo">← Volver al catálogo</a>
+      <div class="carrito-titulo">
+        <h2 id="carritoTitulo" tabindex="-1">Tu carrito</h2>
+        <span id="unidadesCarrito" class="tag ok"></span>
+      </div>
+    </div>
+    <form id="pedido" class="pedido-layout" novalidate>
+      <div class="pedido-pasos">
+        <section class="card" aria-labelledby="itemsTitulo">
+          <h3 id="itemsTitulo">Productos</h3>
+          <div id="itemsCarrito"></div>
+        </section>
+        <section class="card" aria-labelledby="datosTitulo">
+          <h3 id="datosTitulo">Fecha y datos de entrega</h3>
+          <label for="fecha">Fecha de entrega</label>
+          <input type="date" id="fecha" required disabled aria-describedby="avisoFecha">
+          <p class="muted" id="avisoFecha"></p>
+          <div class="datos-cliente">
+            <div><label for="cliente">Nombre</label><input id="cliente" autocomplete="name" maxlength="100" required></div>
+            <div><label for="telefono">Teléfono / WhatsApp</label><input id="telefono" type="tel" autocomplete="tel" maxlength="28" required></div>
+          </div>
+          <label for="notas">Notas (opcional)</label>
+          <textarea id="notas" maxlength="500" placeholder="Ej: recoger a las 10 a. m."></textarea>
+        </section>
+      </div>
+      <section class="card resumen" aria-labelledby="resumenTitulo">
+        <h3 id="resumenTitulo">Resumen del pedido</h3>
+        <div class="total grande"><span>Total</span><span id="total">Q0</span></div>
+        <label for="anticipo">Anticipo que deseas pagar (Q)</label>
+        <input id="anticipo" inputmode="decimal" autocomplete="off" aria-describedby="avisoAnticipo">
+        <p class="muted" id="avisoAnticipo">Si prefieres hacer el pedido sin anticipo, escribe 0.</p>
+        <div class="total anticipo"><span>Saldo después del anticipo</span><strong id="saldo"></strong></div>
+        <button id="enviar" class="big" type="submit" disabled>Confirmar pedido</button>
+        <p class="err" id="error" role="alert"></p>
+      </section>
+    </form>
+  </section>
+
+  <section id="seguimiento" class="card hidden ficha-seguimiento" aria-labelledby="seguimientoTitulo">
+    <a href="#" class="volver-catalogo">← Volver al catálogo</a>
+    <h2 id="seguimientoTitulo" tabindex="-1">Seguimiento de pedido</h2>
+    <form id="buscarPedido" novalidate>
+      <label for="codigoPedido">Código de seguimiento</label>
+      <input id="codigoPedido" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" aria-describedby="ayudaCodigo errorCodigo">
+      <p class="muted" id="ayudaCodigo">Usa el código que aparece al finalizar tu pedido.</p>
+      <p class="error-campo" id="errorCodigo" role="alert"></p>
+      <button type="submit" id="consultarPedido">Consultar estado</button>
+    </form>
+    <div id="resultadoPedido" class="estado-pedido" aria-live="polite"></div>
+  </section>
+
+  <section id="listo" class="card hidden" aria-labelledby="listoTitulo">
+    <h2 id="listoTitulo" tabindex="-1">¡Pedido recibido!</h2>
+    <p>Tu número de pedido es <b id="num"></b>.</p>
+    <div class="codigo-recibo">
+      <span>Código de seguimiento</span>
+      <code class="codigo-pedido" id="codigoRecibo"></code>
+      <a id="verSeguimiento" href="#seguimiento">Ver seguimiento →</a>
+    </div>
+    <p id="pagoPedido">Para confirmarlo, paga el anticipo de <b id="ant2"></b>.</p>
+    <p class="muted" id="instr"></p>
+    <a id="wa" class="big hidden">Enviar comprobante por WhatsApp</a>
+    <a href="#" id="nuevoPedido" class="volver-catalogo">Volver al catálogo</a>
+  </section>
+</main>
+</body>
+</html>

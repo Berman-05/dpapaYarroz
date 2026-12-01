@@ -1,0 +1,16 @@
+{
+  "id": "/admin",
+  "name": "Panel de pedidos · D' papa y arroz",
+  "short_name": "Panel de pedidos",
+  "description": "Administra pedidos, anticipos y productos de D' papa y arroz.",
+  "lang": "es-GT",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "theme_color": "#223e2b",
+  "background_color": "#f5f1e7",
+  "icons": [
+    { "src": "/icons/paches-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/paches-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
