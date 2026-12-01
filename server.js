@@ -258,7 +258,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log(`Tienda:  http://localhost:${PORT}/`);
   console.log(`Admin:   http://localhost:${PORT}/admin  (contraseña: ${ADMIN_PASSWORD === 'abuela123' ? 'abuela123' : '*****'})`);
 });
