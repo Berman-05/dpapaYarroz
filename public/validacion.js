@@ -40,6 +40,20 @@
     return valor;
   }
 
+  function entregaAdmin(valor, actual = hoy()) {
+    if (!fechaValida(valor)) throw new Error('Ingresa una fecha de entrega válida.');
+    if (valor < actual) {
+      throw new Error('La fecha de entrega debe ser de hoy (' + fechaVisible(actual) + ') en adelante.');
+    }
+    return valor;
+  }
+
+  function canalPedido(valor) {
+    const validos = ['WhatsApp', 'Teléfono', 'En persona', 'Otro'];
+    if (typeof valor !== 'string' || !validos.includes(valor)) return 'En persona';
+    return valor;
+  }
+
   function fechaTemporada(valor, anterior = null) {
     if (valor === '' || valor === null) return null;
     if (!fechaValida(valor)) throw new Error('Ingresa fechas válidas para la temporada.');
@@ -73,6 +87,11 @@
     return numero.startsWith('+') ? '+' + digitos : digitos;
   }
 
+  function telefonoOpcional(valor) {
+    if (typeof valor !== 'string' || !valor.trim()) return '';
+    return telefono(valor);
+  }
+
   function texto(valor, etiqueta, limite) {
     if (typeof valor !== 'string' || valor.length > limite || /[<>\p{Cs}\p{Cf}\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/u.test(valor)) {
       throw new Error(etiqueta + ' admite hasta ' + limite + ' caracteres de texto, sin símbolos < o >.');
@@ -94,6 +113,9 @@
   }
 
   function anticipoPedido(valor, total) {
+    if (valor === '' || valor === null || valor === undefined || (typeof valor === 'string' && !valor.trim())) {
+      return 0;
+    }
     if ((typeof valor !== 'string' && typeof valor !== 'number') || !/^\d+(?:[.,]\d{1,2})?$/.test(String(valor).trim())) {
       throw new Error('Ingresa un anticipo válido, con hasta dos decimales.');
     }
@@ -136,8 +158,9 @@
 
   const validacion = {
     DIAS_ANTICIPACION, DIAS_ANTICIPACION_PEDIDO_GRANDE, UMBRAL_PEDIDO_GRANDE, MAX_CANTIDAD,
-    hoy, fechaValida, fechaMinima, diasAnticipacion, fechaVisible, entrega, fechaTemporada, disponible, visibleCatalogo,
-    cliente, telefono, texto, nombreProducto, precio, cantidadMinima, ajustarCantidad, cantidadPedida, anticipoPedido,
+    hoy, fechaValida, fechaMinima, diasAnticipacion, fechaVisible, entrega, entregaAdmin, canalPedido,
+    fechaTemporada, disponible, visibleCatalogo,
+    cliente, telefono, telefonoOpcional, texto, nombreProducto, precio, cantidadMinima, ajustarCantidad, cantidadPedida, anticipoPedido,
     codigoSeguimiento, mostrarCodigo,
   };
   if (typeof module === 'object') module.exports = validacion;

@@ -3,123 +3,240 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>D' papa y arroz - Pedidos</title>
+  <title>Gestión de pedidos · D' papa y arroz</title>
   <meta name="theme-color" content="#223e2b">
-  <link rel="manifest" href="/paches.webmanifest">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/paches-180.png">
   <link rel="icon" type="image/png" href="/icons/paches-192.png">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/instalar.js" defer></script>
+  <script src="/vendor/write-excel-file.min.js" defer></script>
   <script src="/validacion.js" defer></script>
   <script src="/interfaz.js" defer></script>
-  <script src="/tienda.js" defer></script>
+  <script src="/db.js" defer></script>
+  <script src="/excel.js" defer></script>
+  <script src="/instalar.js" defer></script>
+  <script src="/app.js" defer></script>
 </head>
-<body class="tienda">
-<header class="tienda-cabecera">
-  <div class="tienda-nav">
-    <a class="tienda-marca" id="inicioTienda" href="#"><img src="/icons/paches-192.png" width="36" height="36" alt="">D' papa y arroz</a>
-    <div class="tienda-nav-acciones">
-      <a class="atajo-seguimiento" id="atajoSeguimiento" href="#seguimiento">Seguir pedido</a>
-      <button class="small sec hidden" id="instalar" type="button">Instalar app</button>
-      <button class="small atajo-carrito" id="atajoCarrito" type="button" disabled>Carrito <span id="contadorCarrito">0</span></button>
-    </div>
+<body>
+<header>
+  <h1>📋 <span id="tituloNegocio">D' papa y arroz</span></h1>
+  <p>Sistema de gestión de pedidos</p>
+  <div class="cabecera-acciones">
+    <button class="small sec hidden" id="instalar" type="button">Instalar aplicación</button>
   </div>
 </header>
-<section class="portada" id="portada" aria-labelledby="portadaTitulo">
-  <div class="portada-contenido">
-    <div class="portada-texto">
-      <h1 id="portadaTitulo">D' papa <em>y arroz</em></h1>
-      <p>Elige tus paches y programa tu entrega desde 2 días de anticipación.</p>
-      <button class="portada-enlace" id="verCatalogo" type="button">Ver catálogo <span aria-hidden="true">↓</span></button>
-    </div>
-    <div class="portada-foto" aria-hidden="true"></div>
-  </div>
-</section>
+
 <dialog class="instalar-ayuda" id="instalarAyuda" aria-labelledby="instalarTitulo">
-  <h2 id="instalarTitulo">Instalar D' papa y arroz</h2>
+  <h2 id="instalarTitulo">Instalar aplicación</h2>
   <p>En Safari, toca <strong>Compartir</strong> y luego <strong>Añadir a pantalla de inicio</strong>. Si aparece <strong>Abrir como app web</strong>, actívalo antes de tocar <strong>Añadir</strong>.</p>
   <form method="dialog"><button type="submit" class="sec">Entendido</button></form>
 </dialog>
-<main class="tienda-main">
-  <section id="vitrina" aria-labelledby="catalogoTitulo">
-    <h2 class="titulo-catalogo" id="catalogoTitulo" tabindex="-1">Catálogo</h2>
-    <div class="fecha-catalogo hidden" id="filtroFecha">
-      <span id="fechaCatalogo"></span>
-      <button class="sec small" type="button" id="cambiarFecha">Cambiar fecha</button>
-    </div>
-    <div id="productos" class="catalogo"><p class="catalogo-vacio muted" role="status">Cargando productos…</p></div>
-    <div class="barra-carrito card">
-      <div aria-live="polite"><strong id="unidades">0 unidades</strong><span class="muted" id="subtotalCatalogo"></span></div>
-      <button id="irCarrito" type="button" disabled>Ir al carrito <span aria-hidden="true">→</span></button>
-    </div>
-  </section>
 
-  <section id="carrito" class="hidden" aria-labelledby="carritoTitulo">
-    <div class="carrito-encabezado">
-      <a href="#" class="volver-catalogo">← Volver al catálogo</a>
-      <div class="carrito-titulo">
-        <h2 id="carritoTitulo" tabindex="-1">Tu carrito</h2>
-        <span id="unidadesCarrito" class="tag ok"></span>
-      </div>
-    </div>
-    <form id="pedido" class="pedido-layout" novalidate>
-      <div class="pedido-pasos">
-        <section class="card" aria-labelledby="itemsTitulo">
-          <h3 id="itemsTitulo">Productos</h3>
-          <div id="itemsCarrito"></div>
-        </section>
-        <section class="card" aria-labelledby="datosTitulo">
-          <h3 id="datosTitulo">Fecha y datos de entrega</h3>
-          <label for="fecha">Fecha de entrega</label>
-          <input type="date" id="fecha" required disabled aria-describedby="avisoFecha">
-          <p class="muted" id="avisoFecha"></p>
-          <div class="datos-cliente">
-            <div><label for="cliente">Nombre</label><input id="cliente" autocomplete="name" maxlength="100" required></div>
-            <div><label for="telefono">Teléfono / WhatsApp</label><input id="telefono" type="tel" autocomplete="tel" maxlength="28" required></div>
+<div id="app">
+  <aside class="panel-lateral">
+    <button id="menuPanel" type="button" class="sec small" aria-expanded="false" aria-controls="navPanel">☰ Menú</button>
+    <nav id="navPanel" aria-label="Menú principal">
+      <button type="button" data-tab="inicio" class="on" aria-pressed="true">Resumen</button>
+      <button type="button" data-tab="confirmados" aria-pressed="false">Confirmados</button>
+      <button type="button" data-tab="anticipos" aria-pressed="false">Pendientes <span id="nAnt"></span></button>
+      <button type="button" data-tab="nuevo" aria-pressed="false">Nuevo pedido</button>
+      <button type="button" data-tab="productos" aria-pressed="false">Productos</button>
+      <button type="button" data-tab="historial" aria-pressed="false">Historial y Excel</button>
+      <button type="button" data-tab="ajustes" aria-pressed="false">Configuración</button>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="inicio"></section>
+    <section id="confirmados" class="hidden"></section>
+    <section id="anticipos" class="hidden"></section>
+
+    <section id="nuevo" class="hidden">
+      <form class="card" id="nForm" novalidate>
+        <div id="nModoEdicion" class="aviso-edicion hidden">
+          <span id="nTextoEdicion">Editando pedido</span>
+          <button type="button" class="small sec" id="nCancelarEdicion">Cancelar edición</button>
+        </div>
+        <h2 id="nTitulo">Registrar nuevo pedido</h2>
+        <input type="hidden" id="nEditId">
+
+        <div class="row">
+          <div>
+            <label for="nCliente">Cliente</label>
+            <input id="nCliente" autocomplete="name" maxlength="100" required placeholder="Nombre del cliente">
           </div>
-          <label for="notas">Notas (opcional)</label>
-          <textarea id="notas" maxlength="500" placeholder="Ej: recoger a las 10 a. m."></textarea>
-        </section>
+          <div>
+            <label for="nTel">Teléfono (opcional)</label>
+            <input id="nTel" type="tel" autocomplete="tel" maxlength="28" placeholder="Ej. 5555-1234">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="nCanal">Canal del pedido</label>
+            <select id="nCanal">
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Teléfono">Teléfono</option>
+              <option value="En persona">En persona</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div>
+            <label for="nFecha">Fecha de entrega</label>
+            <input id="nFecha" type="date" required aria-describedby="nFechaAyuda">
+          </div>
+        </div>
+        <p class="muted" id="nFechaAyuda"></p>
+
+        <p><strong>Productos</strong></p>
+        <div id="nProds"></div>
+
+        <label for="nNotas">Notas (opcional)</label>
+        <textarea id="nNotas" maxlength="500" placeholder="Hora de entrega, dirección, indicaciones..."></textarea>
+
+        <div class="row">
+          <div>
+            <label for="nAnticipo">Anticipo (<span class="simbolo-moneda">Q</span>, opcional)</label>
+            <input id="nAnticipo" inputmode="decimal" autocomplete="off" placeholder="0">
+          </div>
+          <div>
+            <label class="chk hidden" id="nPago" style="margin-top:38px;">
+              <input type="checkbox" id="nPagado" checked> Ya pagó el anticipo
+            </label>
+          </div>
+        </div>
+
+        <div class="total"><span>Total</span><span id="nTotal">Q0</span></div>
+        <div class="total muted" style="margin-top:0;"><span>Saldo pendiente</span><span id="nSaldo">Q0</span></div>
+
+        <div class="acciones">
+          <button style="flex:1" id="nGuardar" type="submit">Guardar pedido</button>
+          <button type="button" class="sec hidden" id="nLimpiar">Limpiar</button>
+        </div>
+        <div class="err" id="nErr" role="alert"></div>
+      </form>
+    </section>
+
+    <section id="productos" class="hidden">
+      <div class="card">
+        <h2 id="pTitulo">Agregar producto</h2>
+        <input type="hidden" id="pId">
+        <label for="pNombre">Nombre</label><input id="pNombre" maxlength="100">
+        <label for="pDesc">Descripción</label><textarea id="pDesc" maxlength="700"></textarea>
+        <label for="pIng">Ingredientes</label><textarea id="pIng" maxlength="700"></textarea>
+        <div class="row">
+          <div><label for="pPrecio">Precio (<span class="simbolo-moneda">Q</span>)</label><input id="pPrecio" inputmode="decimal" maxlength="10"></div>
+          <div><label for="pMinimo">Cantidad sugerida / mínima</label><input id="pMinimo" inputmode="numeric" maxlength="3" value="1"></div>
+        </div>
+        <label for="pFoto">Foto del producto (opcional)</label>
+        <input id="pFoto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="pFotoAyuda">
+        <div class="muted" id="pFotoAyuda">JPG, PNG o WebP. Se guarda en el dispositivo.</div>
+        <div class="imagen-editor hidden" id="pVista">
+          <img id="pPreview" alt="Vista previa de la foto del producto">
+          <button type="button" class="small sec" id="pQuitar">Quitar foto</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="pTemporal"> Solo por temporada</label>
+        <div class="row hidden" id="pFechas">
+          <div><label for="pDesde">Desde</label><input type="date" id="pDesde"></div>
+          <div><label for="pHasta">Hasta</label><input type="date" id="pHasta"></div>
+        </div>
+        <div class="acciones">
+          <button type="button" id="pGuardar">Guardar producto</button>
+          <button type="button" class="sec hidden" id="pCancelar">Cancelar</button>
+        </div>
+        <div class="err" id="pErr" role="alert"></div>
       </div>
-      <section class="card resumen" aria-labelledby="resumenTitulo">
-        <h3 id="resumenTitulo">Resumen del pedido</h3>
-        <div class="total grande"><span>Total</span><span id="total">Q0</span></div>
-        <label for="anticipo">Anticipo que deseas pagar (Q)</label>
-        <input id="anticipo" inputmode="decimal" autocomplete="off" aria-describedby="avisoAnticipo">
-        <p class="muted" id="avisoAnticipo">Si prefieres hacer el pedido sin anticipo, escribe 0.</p>
-        <div class="total anticipo"><span>Saldo después del anticipo</span><strong id="saldo"></strong></div>
-        <button id="enviar" class="big" type="submit" disabled>Confirmar pedido</button>
-        <p class="err" id="error" role="alert"></p>
-      </section>
-    </form>
-  </section>
+      <div id="pLista"></div>
+    </section>
 
-  <section id="seguimiento" class="card hidden ficha-seguimiento" aria-labelledby="seguimientoTitulo">
-    <a href="#" class="volver-catalogo">← Volver al catálogo</a>
-    <h2 id="seguimientoTitulo" tabindex="-1">Seguimiento de pedido</h2>
-    <form id="buscarPedido" novalidate>
-      <label for="codigoPedido">Código de seguimiento</label>
-      <input id="codigoPedido" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" aria-describedby="ayudaCodigo errorCodigo">
-      <p class="muted" id="ayudaCodigo">Usa el código que aparece al finalizar tu pedido.</p>
-      <p class="error-campo" id="errorCodigo" role="alert"></p>
-      <button type="submit" id="consultarPedido">Consultar estado</button>
-    </form>
-    <div id="resultadoPedido" class="estado-pedido" aria-live="polite"></div>
-  </section>
+    <section id="historial" class="hidden">
+      <div class="card">
+        <h2>Historial y exportación a Excel</h2>
+        <div class="barra-excel">
+          <div>
+            <strong>Exportar reporte (.xlsx)</strong>
+            <div class="muted" id="excelResumenConteo">Incluye hojas de Pedidos, Detalle y Resumen por producto.</div>
+          </div>
+          <div class="acciones" style="margin-top:0;">
+            <button type="button" class="small" id="btnExcelFiltrados">📊 Exportar vista actual</button>
+            <button type="button" class="small sec" id="btnExcelTodos">📊 Exportar todos</button>
+          </div>
+        </div>
 
-  <section id="listo" class="card hidden" aria-labelledby="listoTitulo">
-    <h2 id="listoTitulo" tabindex="-1">¡Pedido recibido!</h2>
-    <p>Tu número de pedido es <b id="num"></b>.</p>
-    <div class="codigo-recibo">
-      <span>Código de seguimiento</span>
-      <code class="codigo-pedido" id="codigoRecibo"></code>
-      <a id="verSeguimiento" href="#seguimiento">Ver seguimiento →</a>
-    </div>
-    <p id="pagoPedido">Para confirmarlo, paga el anticipo de <b id="ant2"></b>.</p>
-    <p class="muted" id="instr"></p>
-    <a id="wa" class="big hidden">Enviar comprobante por WhatsApp</a>
-    <a href="#" id="nuevoPedido" class="volver-catalogo">Volver al catálogo</a>
-  </section>
-</main>
+        <div class="filtros-grid">
+          <div>
+            <label for="fBuscar">Buscar</label>
+            <input id="fBuscar" type="search" placeholder="Cliente, # pedido, teléfono, producto...">
+          </div>
+          <div>
+            <label for="fEstado">Estado</label>
+            <select id="fEstado">
+              <option value="todos">Todos</option>
+              <option value="activos">Solo activos (confirmados + pendientes)</option>
+              <option value="confirmado">Confirmados</option>
+              <option value="pendiente_anticipo">Pendientes de anticipo</option>
+              <option value="entregado">Entregados</option>
+              <option value="cancelado">Cancelados</option>
+            </select>
+          </div>
+          <div>
+            <label for="fDesde">Entrega desde</label>
+            <input id="fDesde" type="date">
+          </div>
+          <div>
+            <label for="fHasta">Entrega hasta</label>
+            <input id="fHasta" type="date">
+          </div>
+          <div>
+            <button type="button" class="small sec" id="fLimpiar" style="width:100%;">Limpiar filtros</button>
+          </div>
+        </div>
+
+        <div id="hLista"></div>
+      </div>
+    </section>
+
+    <section id="ajustes" class="hidden">
+      <form class="card" id="formAjustes" novalidate>
+        <h2>Datos del negocio</h2>
+        <div class="row">
+          <div>
+            <label for="aNegocio">Nombre del negocio</label>
+            <input id="aNegocio" maxlength="80" required>
+          </div>
+          <div>
+            <label for="aMoneda">Moneda</label>
+            <input id="aMoneda" maxlength="5" required>
+          </div>
+        </div>
+        <div class="acciones"><button type="submit" id="aGuardar">Guardar cambios</button></div>
+        <p id="aEstado" role="status"></p>
+      </form>
+
+      <div class="card">
+        <h2>Almacenamiento persistente (IndexedDB)</h2>
+        <p class="muted">Tus pedidos, productos y fotos se guardan localmente en este dispositivo para funcionar sin internet.</p>
+        <div class="estado-storage">
+          <div>
+            <strong id="storageTitulo">Comprobando almacenamiento...</strong>
+            <div class="muted" id="storageDetalle"></div>
+          </div>
+          <button type="button" class="small sec hidden" id="btnPersistir">Activar persistencia</button>
+        </div>
+
+        <h3 style="margin-top:18px;">Copia de seguridad (.json)</h3>
+        <p class="muted">Descarga un respaldo antes de cambiar de dispositivo o limpiar los datos del navegador. También puedes restaurar un respaldo o un archivo <code>db.json</code> anterior.</p>
+        <div class="acciones">
+          <button type="button" class="small" id="btnDescargarRespaldo">⬇ Descargar respaldo (.json)</button>
+          <label class="sec small" style="display:inline-flex;align-items:center;margin:0;padding:8px 14px;border-radius:10px;background:var(--pri2);color:var(--pri);cursor:pointer;min-height:44px;font-weight:800;font-size:.88rem;">
+            ⬆ Restaurar respaldo (.json)
+            <input type="file" id="inputRespaldo" accept=".json,application/json" style="display:none;">
+          </label>
+        </div>
+        <p id="respaldoEstado" role="status"></p>
+      </div>
+    </section>
+  </main>
+</div>
 </body>
 </html>
