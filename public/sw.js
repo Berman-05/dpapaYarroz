@@ -1,23 +1,25 @@
 const PREFIJO_CACHE = 'paches-gestion-';
-const CACHE = PREFIJO_CACHE + 'v1';
-const SIN_CONEXION = '/sin-conexion.html';
+const CACHE = PREFIJO_CACHE + 'v2';
+const APP_ROOT = new URL('./', self.location).href;
+const APP_INDEX = new URL('./index.html', self.location).href;
+const SIN_CONEXION = new URL('./sin-conexion.html', self.location).href;
 const RECURSOS_APP = [
-  '/',
-  '/index.html',
-  '/styles.css',
-  '/db.js',
-  '/validacion.js',
-  '/interfaz.js',
-  '/instalar.js',
-  '/excel.js',
-  '/app.js',
-  '/vendor/write-excel-file.min.js',
-  '/manifest.webmanifest',
-  '/icons/paches-180.png',
-  '/icons/paches-192.png',
-  '/icons/paches-512.png',
-  SIN_CONEXION,
-];
+  './',
+  './index.html',
+  './styles.css',
+  './db.js',
+  './validacion.js',
+  './interfaz.js',
+  './instalar.js',
+  './excel.js',
+  './app.js',
+  './vendor/write-excel-file.min.js',
+  './manifest.webmanifest',
+  './icons/paches-180.png',
+  './icons/paches-192.png',
+  './icons/paches-512.png',
+  './sin-conexion.html',
+].map(ruta => new URL(ruta, self.location).href);
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil((async () => {
@@ -53,10 +55,10 @@ self.addEventListener('fetch', (evento) => {
       const cache = await caches.open(CACHE);
       try {
         const respuesta = await fetch(request);
-        if (respuesta.ok) cache.put('/index.html', respuesta.clone()).catch(() => {});
+        if (respuesta.ok) cache.put(APP_INDEX, respuesta.clone()).catch(() => {});
         return respuesta;
       } catch {
-        return (await cache.match('/index.html')) || (await cache.match('/')) || (await cache.match(SIN_CONEXION)) || Response.error();
+        return (await cache.match(APP_INDEX)) || (await cache.match(APP_ROOT)) || (await cache.match(SIN_CONEXION)) || Response.error();
       }
     })());
     return;

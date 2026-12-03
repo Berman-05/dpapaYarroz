@@ -9,7 +9,7 @@ let solicitudInstalar = null;
 
 if (window.isSecureContext) {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Registro de la app web:', error));
+    navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Registro de la app web:', error));
   }
 
   if (!modoApp && botonInstalar) {
