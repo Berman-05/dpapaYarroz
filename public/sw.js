@@ -1,5 +1,5 @@
 const PREFIJO_CACHE = 'paches-gestion-';
-const CACHE = PREFIJO_CACHE + 'v2';
+const CACHE = PREFIJO_CACHE + 'v3';
 const APP_ROOT = new URL('./', self.location).href;
 const APP_INDEX = new URL('./index.html', self.location).href;
 const SIN_CONEXION = new URL('./sin-conexion.html', self.location).href;

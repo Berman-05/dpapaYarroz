@@ -490,7 +490,7 @@
     const lista = [...mapaProductosFormulario().values()];
     const fecha = $('nFecha').value;
     if (!lista.length) {
-      $('nProds').innerHTML = '<p class="muted">No hay productos activos. Agrega uno en la pestaña Productos.</p>';
+      $('nProds').innerHTML = '<p class="muted">No hay productos activos. Usa <strong>+ Crear producto</strong> aquí arriba para agregar el primero.</p>';
       actualizarTotalesManual();
       return;
     }
@@ -530,6 +530,87 @@
     activarPestana('confirmados');
   };
   $('nLimpiar').onclick = limpiarFormularioPedido;
+
+  // ---- Crear producto rápido desde Nuevo pedido ----
+  const modalProductoRapido = $('modalProductoRapido');
+  let rpCantidadEditada = false;
+  const camposProductoRapido = [
+    ['nombre', $('rpNombre'), validacion.nombreProducto],
+    ['precio', $('rpPrecio'), validacion.precio],
+    ['cantidadMinima', $('rpMinimo'), validacion.cantidadMinima],
+    ['descripcion', $('rpDesc'), valor => validacion.texto(valor, 'Descripción', 700)],
+  ];
+  interfaz.vigilarCampos(camposProductoRapido);
+  const campoCantidadRapida = [
+    'cantidad',
+    $('rpCantidad'),
+    valor => {
+      const minimoTexto = $('rpMinimo').value;
+      const minimo = /^\d+$/.test(minimoTexto.trim()) && Number(minimoTexto) >= 1 ? Number(minimoTexto) : 1;
+      const texto = String(valor ?? '').trim();
+      return validacion.cantidadPedida(texto || '0', minimo);
+    },
+  ];
+  interfaz.vigilarCampos([campoCantidadRapida]);
+
+  $('rpMinimo').addEventListener('input', () => {
+    if (!rpCantidadEditada && /^\d+$/.test($('rpMinimo').value.trim())) {
+      $('rpCantidad').value = $('rpMinimo').value.trim();
+    }
+    interfaz.revisarCampos([campoCantidadRapida]);
+  });
+  $('rpCantidad').addEventListener('input', () => {
+    rpCantidadEditada = true;
+  });
+
+  function abrirModalProductoRapido() {
+    rpCantidadEditada = false;
+    $('rpNombre').value = '';
+    $('rpPrecio').value = '';
+    $('rpMinimo').value = '1';
+    $('rpCantidad').value = '1';
+    $('rpDesc').value = '';
+    $('rpErr').textContent = '';
+    interfaz.limpiarCampos([...camposProductoRapido, campoCantidadRapida]);
+    if (typeof modalProductoRapido.showModal === 'function') {
+      modalProductoRapido.showModal();
+      $('rpNombre').focus();
+    }
+  }
+
+  $('nNuevoProducto').onclick = abrirModalProductoRapido;
+  $('rpCancelar').onclick = () => modalProductoRapido.close();
+
+  $('rpForm').onsubmit = async evento => {
+    evento.preventDefault();
+    if ($('rpGuardar').disabled) return;
+    $('rpErr').textContent = '';
+    const datos = interfaz.leerCampos(camposProductoRapido);
+    const cantDatos = interfaz.leerCampos([campoCantidadRapida]);
+    if (!datos || !cantDatos) return;
+
+    $('rpGuardar').disabled = true;
+    try {
+      const creado = await dbLocal.guardarProducto(null, {
+        ...datos,
+        ingredientes: '',
+        desde: null,
+        hasta: null,
+        imagen: null,
+      });
+      if (cantDatos.cantidad > 0) {
+        nCant[creado.id] = cantDatos.cantidad;
+      }
+      modalProductoRapido.close();
+      await recargar();
+      const inputCant = $('nc-' + creado.id);
+      if (inputCant) inputCant.focus();
+    } catch (e) {
+      $('rpErr').textContent = e.message;
+    } finally {
+      $('rpGuardar').disabled = false;
+    }
+  };
 
   $('nForm').onsubmit = async evento => {
     evento.preventDefault();

@@ -138,6 +138,9 @@ button.stat:hover { background: var(--pri2); border-color: var(--pri); }
 .aviso-edicion { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: var(--acc2); color: #8f4518; font-weight: 700; margin-bottom: 12px; }
 .estado-storage { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; margin: 10px 0 14px; }
 .archivo-respaldo { position: relative; overflow: hidden; }
+.productos-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 14px 0 8px; }
+#modalProductoRapido { width: min(480px, calc(100% - 32px)); }
+#modalProductoRapido h2 { margin-bottom: 6px; }
 
 @media (max-width: 680px) {
   #app { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }

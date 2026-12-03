@@ -88,7 +88,10 @@
         </div>
         <p class="muted" id="nFechaAyuda"></p>
 
-        <p><strong>Productos</strong></p>
+        <div class="productos-cabecera">
+          <strong>Productos</strong>
+          <button type="button" class="small sec" id="nNuevoProducto">+ Crear producto</button>
+        </div>
         <div id="nProds"></div>
 
         <label for="nNotas">Notas (opcional)</label>
@@ -238,5 +241,32 @@
     </section>
   </main>
 </div>
+
+<dialog class="cuadro-sistema" id="modalProductoRapido" aria-labelledby="rpTitulo">
+  <form id="rpForm" novalidate>
+    <h2 id="rpTitulo">Crear producto rápido</h2>
+    <label for="rpNombre">Nombre</label>
+    <input id="rpNombre" maxlength="100" required placeholder="Ej. Tamal de chipilín">
+    <div class="row">
+      <div>
+        <label for="rpPrecio">Precio (<span class="simbolo-moneda">Q</span>)</label>
+        <input id="rpPrecio" inputmode="decimal" maxlength="10" required placeholder="0.00">
+      </div>
+      <div>
+        <label for="rpMinimo">Mínimo sugerido</label>
+        <input id="rpMinimo" inputmode="numeric" maxlength="3" value="1">
+      </div>
+    </div>
+    <label for="rpCantidad">Cantidad para este pedido (opcional)</label>
+    <input id="rpCantidad" inputmode="numeric" maxlength="3" value="1" placeholder="0 para solo guardar">
+    <label for="rpDesc">Descripción (opcional)</label>
+    <textarea id="rpDesc" maxlength="700" placeholder="Detalles o presentación..."></textarea>
+    <div class="err" id="rpErr" role="alert"></div>
+    <div class="cuadro-acciones" style="margin-top:16px;">
+      <button type="button" class="sec" id="rpCancelar">Cancelar</button>
+      <button type="submit" id="rpGuardar">Guardar producto</button>
+    </div>
+  </form>
+</dialog>
 </body>
 </html>
